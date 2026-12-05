@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sandbox Savings – practice bank</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f5f2fa;--card:#fff;--ink:#1d1030;--mute:#6d6285;--line:#e6e0f0;--p1:#2e0b52;--p2:#6a22a8;--soft:#f0e8fa;--bad:#c0392b;--good:#1e8449;--warn:#ffe8a3;--warnink:#4a3600}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#120a1d;--card:#1d1230;--ink:#f1eafa;--mute:#a999c4;--line:#322247;--soft:#2a1a42;--bad:#ff8f84;--good:#74d49b;--warn:#4a3b0a;--warnink:#ffe8a3}}
+:root[data-theme="dark"]{--bg:#120a1d;--card:#1d1230;--ink:#f1eafa;--mute:#a999c4;--line:#322247;--soft:#2a1a42;--bad:#ff8f84;--good:#74d49b;--warn:#4a3b0a;--warnink:#ffe8a3}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--p1);z-index:10}
+.banner{background:var(--warn);color:var(--warnink);text-align:center;font-size:13px;font-weight:600;padding:7px 12px}
+.wrap{max-width:480px;margin:0 auto;padding-bottom:92px}
+.serif{font-family:"Playfair Display",Georgia,serif}
+.hero{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;padding:22px 18px 64px}
+.hero small{opacity:.8}.hero h1{margin:2px 0 0;font:700 26px/1.2 "Playfair Display",Georgia,serif}
+.hero .top{display:flex;justify-content:space-between;align-items:center}
+.pull{margin:-44px 14px 0;position:relative}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px;box-shadow:0 8px 24px rgba(46,11,82,.08)}
+.pull .card{margin:0 0 14px}
+h2{font:700 18px/1.3 "Playfair Display",Georgia,serif;margin:0 0 10px}
+p{margin:0 0 10px;color:var(--mute)}
+.acc{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.acc:first-of-type{border-top:0}
+.ico{width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:18px}
+.grow{flex:1}.grow small{display:block;color:var(--mute)}
+.amt{font-weight:600;font-variant-numeric:tabular-nums}
+.out{color:var(--bad)}.in{color:var(--good)}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 14px}
+.act{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 4px;text-align:center;font-weight:600;font-size:13px;color:var(--ink);cursor:pointer;width:auto;margin:0}
+.act i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;margin:0 auto 6px;font-style:normal}
+.vcard{margin:14px;border-radius:20px;padding:20px;color:#fff;min-height:170px;background:radial-gradient(circle at 85% 0,#a05be0 0,transparent 45%),linear-gradient(135deg,var(--p1),var(--p2));display:flex;flex-direction:column;justify-content:space-between}
+.vcard .num{font:500 18px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.vcard .meta{display:flex;justify-content:space-between;font-size:13px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 5px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:13px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--p2);outline-offset:1px}
+.btn{width:100%;margin-top:16px;border:0;border-radius:12px;padding:14px;font:600 15px Inter,sans-serif;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--p1),var(--p2))}
+.btn.ghost{background:none;color:var(--p2);border:1px solid var(--line);margin-top:10px}
+.linkbtn{background:none;border:0;color:var(--p2);font:600 14px Inter,sans-serif;cursor:pointer;padding:6px 0;margin-top:8px}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-top:8px}
+.auth{padding:34px 18px 20px;text-align:center}
+.logo{width:56px;height:56px;border-radius:16px;margin:0 auto 14px;display:grid;place-items:center;font-size:26px;color:#fff;background:linear-gradient(135deg,var(--p1),var(--p2))}
+.auth h1{font:700 30px/1.15 "Playfair Display",Georgia,serif;margin:0 0 6px}
+.auth .card{text-align:left}
+.code{font:600 28px ui-monospace,Menlo,monospace;letter-spacing:.35em;text-align:center}
+.mail{margin:0 14px;border:1.5px dashed var(--p2);border-radius:14px;padding:12px 14px;background:var(--soft);text-align:center}
+.mail small{color:var(--mute);display:block}.mail b{font:700 30px ui-monospace,Menlo,monospace;letter-spacing:.3em;color:var(--ink)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav div{display:flex;width:100%;max-width:480px}
+nav button{flex:1;background:none;border:0;padding:9px 0 8px;color:var(--mute);font:500 12px Inter,sans-serif;cursor:pointer}
+nav button span{display:block;font-size:20px;line-height:1.2}
+nav button[aria-current=page]{color:var(--p2);font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:20;transition:opacity .3s}
+.note{font-size:12px;color:var(--mute);margin:14px 18px}
+svg{display:block;flex:none}
+.ico svg{width:20px;height:20px;color:var(--p2)}
+.logo svg{width:28px;height:28px}
+.act i svg{width:18px;height:18px}
+nav svg{width:22px;height:22px;margin:0 auto 3px}
+</style>
+</head>
+<body>
+<div class="banner">Practice bank · play money only, nothing here is real</div>
+<div class="wrap" id="app"></div>
+<script>
+const app=document.getElementById('app'),$=s=>document.querySelector(s);
+let U=null,view='login',tab='home',pending=null;
+const api=async(p,b)=>{const r=await fetch(p,{method:b?'POST':'GET',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Something went wrong.');return d};
+const money=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
+const hash=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const gen=()=>String(Math.floor(100000+Math.random()*900000));
+const P={bank:'<line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/>',mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',userplus:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',card:'<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>',piggy:'<path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/>',up:'<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',down:'<path d="M17 7 7 17"/><path d="M17 17H7V7"/>',swap:'<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>'};
+const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const setErr=m=>{$('#err').textContent=m};
+const go=v=>{view=v;render()};
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.style.opacity=0,1800);setTimeout(()=>t.remove(),2200)}
+
+function render(){
+ if(view==='login'){app.innerHTML=`<div class="auth"><div class="logo">${ic('bank')}</div><h1>Welcome back</h1><p>Sign in to Sandbox Savings</p>
+  <div class="card"><label for="e">Email</label><input id="e" type="email" autocomplete="email">
+  <label for="p">Password</label><input id="p" type="password" autocomplete="current-password">
+  <div class="err" id="err" role="alert"></div><button class="btn" id="go">Sign in</button>
+  <button class="btn ghost" id="to">Create an account</button></div></div>`;
+  $('#go').onclick=login;$('#to').onclick=()=>go('signup')}
+ else if(view==='signup'){app.innerHTML=`<div class="auth"><div class="logo">${ic('userplus')}</div><h1>Open an account</h1><p>You start with ${money(1000)} of play money</p>
+  <div class="card"><label for="n">Name</label><input id="n" autocomplete="name">
+  <label for="e">Email</label><input id="e" type="email" autocomplete="email">
+  <label for="p">Password (8+ characters)</label><input id="p" type="password" autocomplete="new-password">
+  <div class="err" id="err" role="alert"></div><button class="btn" id="go">Send my code</button>
+  <button class="btn ghost" id="to">I already have an account</button></div></div>`;
+  $('#go').onclick=signup;$('#to').onclick=()=>go('login')}
+ else if(view==='verify'){app.innerHTML=`<div class="auth"><div class="logo">${ic('mail')}</div><h1>Check your email</h1><p>We sent a 6-digit code to ${esc(pending.email)}.<br>It expires in 10 minutes.</p></div>
+  
+  <div class="card"><label for="c">6-digit code</label><input id="c" class="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+  <div class="err" id="err" role="alert"></div><button class="btn" id="go">Verify and continue</button>
+  <div style="text-align:center"><button class="linkbtn" id="re">Resend code</button></div></div>`;
+  $('#go').onclick=verify;$('#re').onclick=async()=>{try{await api('/api/resend',{email:pending.email});toast('New code sent')}catch(e){setErr(e.message)}}}
+ else shell();
+}
+async function signup(){
+ const name=$('#n').value.trim(),email=$('#e').value.trim().toLowerCase(),password=$('#p').value;
+ try{await api('/api/signup',{name,email,password});pending={email};go('verify')}catch(e){setErr(e.message)}
+}
+async function verify(){
+ try{await api('/api/verify',{email:pending.email,code:$('#c').value.trim()});pending=null;await boot();toast('Welcome aboard!')}catch(e){setErr(e.message)}
+}
+async function login(){
+ try{await api('/api/login',{email:$('#e').value.trim().toLowerCase(),password:$('#p').value});await boot();toast('Welcome back!')}catch(e){setErr(e.message)}
+}
+async function logout(){await api('/api/logout',{}).catch(()=>{});U=null;go('login')}
+async function boot(){try{U=await api('/api/me');tab='home';view='app'}catch(e){U=null;view=pending?view:'login'}render()}
+
+const txRows=l=>l.length?l.map(x=>`<div class="acc"><div class="ico">${ic(x.a<0?'up':'down')}</div><div class="grow">${esc(x.d)}<small>${new Date(x.t).toLocaleString()}</small></div><div class="amt ${x.a<0?'out':'in'}">${x.a<0?'−':'+'}${money(Math.abs(x.a))}</div></div>`).join(''):'<p>No activity yet.</p>';
+function shell(){
+ const u=U,hist=U.tx,first=esc(U.name.split(' ')[0]);
+ const accs=`<div class="acc"><div class="ico">${ic('card')}</div><div class="grow">Checking<small>•••• ${u.acct.slice(-4)}</small></div><div class="amt">${money(u.checking)}</div></div>
+ <div class="acc"><div class="ico">${ic('piggy')}</div><div class="grow">Savings<small>Earn while you save</small></div><div class="amt">${money(u.savings)}</div></div>`;
+ let body='';
+ if(tab==='home')body=`<div class="hero"><div class="top"><div><small>Good day</small><h1>${first}</h1></div><button class="btn ghost" style="width:auto;margin:0;padding:8px 12px;color:#fff;border-color:rgba(255,255,255,.4)" id="lo">Sign out</button></div></div>
+  <div class="pull"><div class="card"><small style="color:var(--mute)">Total balance</small><div class="serif" style="font-size:32px;font-weight:700">${money(u.checking+u.savings)}</div>${accs}</div></div>
+  <div class="actions"><button class="act" data-t="transfer"><i>${ic('up')}</i>Send</button><button class="act" data-t="transfer"><i>${ic('swap')}</i>Move</button><button class="act" data-t="activity"><i>${ic('clock')}</i>History</button></div>
+  <div class="vcard"><div class="meta"><b class="serif" style="font-size:16px">Sandbox Savings</b><span>Practice debit</span></div><div class="num">•••• •••• •••• ${u.acct.slice(-4)}</div><div class="meta"><span>${esc(u.name.toUpperCase())}</span><span>Play money</span></div></div>
+  <div class="card"><h2>Recent activity</h2>${txRows(hist.slice(0,4))}</div>`;
+ if(tab==='accounts')body=`<div class="hero"><h1>Accounts</h1><small>Practice account no. ${u.acct}</small></div><div class="pull"><div class="card">${accs}</div></div><p class="note">Balances are play money stored in this browser only.</p>`;
+ if(tab==='transfer')body=`<div class="hero"><h1>Transfer</h1><small>Send to yourself or a friend’s practice account</small></div><div class="pull"><div class="card">
+  <label for="from">From</label><select id="from"><option value="checking">Checking · ${money(u.checking)}</option><option value="savings">Savings · ${money(u.savings)}</option></select>
+  <label for="to">To</label><select id="to"><option value="self-checking">My checking</option><option value="self-savings">My savings</option><option value="other">Another practice account</option></select>
+  <div id="oth" hidden><label for="em">Their email</label><input id="em" type="email"></div>
+  <label for="amt">Amount</label><input id="amt" inputmode="decimal" placeholder="0.00">
+  <div class="err" id="err" role="alert"></div><button class="btn" id="send">Send money</button></div></div>`;
+ if(tab==='activity')body=`<div class="hero"><h1>Activity</h1><small>Everything that moved</small></div><div class="pull"><div class="card">${txRows(hist)}</div></div>`;
+ const tabs=[['home','home','Home'],['accounts','wallet','Accounts'],['transfer','swap','Transfer'],['activity','clock','Activity']];
+ app.innerHTML=body+`<nav><div>${tabs.map(t=>`<button data-tab="${t[0]}" ${tab===t[0]?'aria-current="page"':''}><span>${ic(t[1])}</span>${t[2]}</button>`).join('')}</div></nav>`;
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;shell()});
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;shell()});
+ if($('#lo'))$('#lo').onclick=logout;
+ if($('#to')){$('#to').onchange=e=>{$('#oth').hidden=e.target.value!=='other'};$('#send').onclick=send}
+ window.scrollTo(0,0);
+}
+async function send(){
+ const from=$('#from').value,to=$('#to').value,amount=parseFloat($('#amt').value),email=$('#em')?$('#em').value.trim().toLowerCase():'';
+ try{await api('/api/transfer',{from,to,email,amount});U=await api('/api/me');tab='home';shell();toast('Money sent')}catch(e){setErr(e.message)}
+}
+boot();
+</script>
+</body>
+</html>
