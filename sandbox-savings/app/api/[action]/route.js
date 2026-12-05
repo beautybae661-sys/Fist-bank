@@ -1,0 +1,124 @@
+import { NextResponse } from 'next/server';
+import bcrypt from 'bcryptjs';
+import crypto from 'crypto';
+import { FieldValue } from 'firebase-admin/firestore';
+import { db } from '../../../lib/firebase';
+import { setSession, getSession, clearSession } from '../../../lib/session';
+import { sendCodeEmail } from '../../../lib/mail';
+
+export const runtime = 'nodejs';
+class E extends Error {}
+const fail = (m, s = 400) => NextResponse.json({ error: m }, { status: s });
+const ok = (d = {}) => NextResponse.json(d);
+const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
+const EMAIL = /^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/;
+const norm = (e) => String(e || '').trim().toLowerCase();
+
+async function issueCode(email) {
+  const ref = db.doc(`codes/${email}`);
+  const old = await ref.get();
+  if (old.exists && Date.now() - old.data().sentAt < 30000) throw new E('Wait a few seconds before asking for another code.');
+  const code = String(crypto.randomInt(100000, 1000000));
+  await ref.set({ hash: sha(code + email), exp: Date.now() + 600000, tries: 0, sentAt: Date.now() });
+  await sendCodeEmail(email, code);
+}
+
+const actions = {
+  async signup(b) {
+    const email = norm(b.email), name = String(b.name || '').trim().slice(0, 60);
+    if (!name) throw new E('Enter your name.');
+    if (!EMAIL.test(email)) throw new E('Enter a valid email address.');
+    if (String(b.password || '').length < 8) throw new E('Use a password with at least 8 characters.');
+    const ref = db.doc(`users/${email}`), snap = await ref.get();
+    if (snap.exists && snap.data().verified) throw new E('That email already has an account. Sign in instead.');
+    await ref.set({ name, pw: await bcrypt.hash(b.password, 10), verified: false, checking: 0, savings: 0,
+      acct: String(crypto.randomInt(1e9, 1e10)), createdAt: Date.now() });
+    await issueCode(email);
+    return ok();
+  },
+  async resend(b) {
+    const email = norm(b.email), u = await db.doc(`users/${email}`).get();
+    if (!u.exists || u.data().verified) throw new E('Nothing to verify for that email.');
+    await issueCode(email);
+    return ok();
+  },
+  async verify(b) {
+    const email = norm(b.email), cref = db.doc(`codes/${email}`), c = await cref.get();
+    if (!c.exists) throw new E('Ask for a new code.');
+    const d = c.data();
+    if (Date.now() > d.exp) throw new E('That code expired. Ask for a new one.');
+    if (d.tries >= 5) throw new E('Too many tries. Ask for a new code.');
+    if (sha(String(b.code || '').trim() + email) !== d.hash) {
+      await cref.update({ tries: FieldValue.increment(1) });
+      throw new E('That code doesn’t match. Check the email and try again.');
+    }
+    const uref = db.doc(`users/${email}`);
+    const batch = db.batch();
+    batch.update(uref, { verified: true, checking: 100000 });
+    batch.set(uref.collection('tx').doc(), { t: Date.now(), d: 'Welcome bonus', a: 100000, acc: 'checking' });
+    batch.delete(cref);
+    await batch.commit();
+    await setSession(email);
+    return ok();
+  },
+  async login(b) {
+    const email = norm(b.email), s = await db.doc(`users/${email}`).get();
+    if (!s.exists || !(await bcrypt.compare(String(b.password || ''), s.data().pw))) throw new E('Email or password is incorrect.');
+    if (!s.data().verified) throw new E('Finish signing up first: create the account again to get a new code.');
+    await setSession(email);
+    return ok();
+  },
+  async logout() { clearSession(); return ok(); },
+  async me() {
+    const s = await getSession();
+    if (!s) return fail('Not signed in.', 401);
+    const [u, tx] = await Promise.all([db.doc(`users/${s.email}`).get(), db.collection(`users/${s.email}/tx`).orderBy('t', 'desc').limit(50).get()]);
+    if (!u.exists) return fail('Not signed in.', 401);
+    const d = u.data();
+    return ok({ name: d.name, acct: d.acct, checking: d.checking / 100, savings: d.savings / 100,
+      tx: tx.docs.map((x) => ({ ...x.data(), a: x.data().a / 100 })) });
+  },
+  async transfer(b) {
+    const s = await getSession();
+    if (!s) return fail('Not signed in.', 401);
+    const cents = Math.round(Number(b.amount) * 100), from = b.from, to = b.to, email = norm(b.email);
+    if (!Number.isFinite(cents) || cents <= 0) throw new E('Enter an amount greater than zero.');
+    if (!['checking', 'savings'].includes(from)) throw new E('Pick an account to send from.');
+    await db.runTransaction(async (t) => {
+      const meRef = db.doc(`users/${s.email}`), me = await t.get(meRef);
+      if (me.data()[from] < cents) throw new E(`Not enough in ${from}.`);
+      const now = Date.now(), log = (ref, d, a, acc) => t.set(ref.collection('tx').doc(), { t: now, d, a, acc });
+      if (to === 'other') {
+        if (email === s.email) throw new E('Choose “My checking” or “My savings” to send to yourself.');
+        const rRef = db.doc(`users/${email}`), r = await t.get(rRef);
+        if (!r.exists || !r.data().verified) throw new E('No practice account uses that email.');
+        t.update(meRef, { [from]: FieldValue.increment(-cents) });
+        t.update(rRef, { checking: FieldValue.increment(cents) });
+        log(meRef, 'Sent to ' + r.data().name, -cents, from);
+        log(rRef, 'Received from ' + me.data().name, cents, 'checking');
+      } else {
+        const dest = to === 'self-savings' ? 'savings' : 'checking';
+        if (dest === from) throw new E('Pick a different destination account.');
+        t.update(meRef, { [from]: FieldValue.increment(-cents), [dest]: FieldValue.increment(cents) });
+        log(meRef, 'Moved to ' + dest, -cents, from);
+        log(meRef, 'Moved from ' + from, cents, dest);
+      }
+    });
+    return ok();
+  },
+};
+
+async function handle(req, { params }, method) {
+  const fn = actions[params.action];
+  if (!fn || (params.action === 'me') !== (method === 'GET')) return fail('Not found.', 404);
+  try {
+    const body = method === 'POST' ? await req.json().catch(() => ({})) : {};
+    return await fn(body);
+  } catch (e) {
+    if (e instanceof E) return fail(e.message);
+    console.error(e);
+    return fail('Something went wrong. Try again.', 500);
+  }
+}
+export const GET = (req, ctx) => handle(req, ctx, 'GET');
+export const POST = (req, ctx) => handle(req, ctx, 'POST');
