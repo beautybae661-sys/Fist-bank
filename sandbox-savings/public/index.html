@@ -57,6 +57,7 @@ nav button{flex:1;background:none;border:0;padding:9px 0 8px;color:var(--mute);f
 nav button span{display:block;font-size:20px;line-height:1.2}
 nav button[aria-current=page]{color:var(--p2);font-weight:600}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:20;transition:opacity .3s}
+.foot{text-align:center;font-size:12px;color:var(--mute);margin:0;padding:0 0 84px}
 .note{font-size:12px;color:var(--mute);margin:14px 18px}
 svg{display:block;flex:none}
 .ico svg{width:20px;height:20px;color:var(--p2)}
@@ -66,8 +67,8 @@ nav svg{width:22px;height:22px;margin:0 auto 3px}
 </style>
 </head>
 <body>
-<div class="banner">Practice app · play money only</div>
 <div class="wrap" id="app"></div>
+<p class="foot">Practice app · play money only</p>
 <script>
 const app=document.getElementById('app'),$=s=>document.querySelector(s);
 let U=null,view='login',tab='home',pending=null;
