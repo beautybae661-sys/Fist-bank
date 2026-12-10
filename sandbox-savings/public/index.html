@@ -31,7 +31,7 @@ p{margin:0 0 10px;color:var(--mute)}
 .grow{flex:1}.grow small{display:block;color:var(--mute)}
 .amt{font-weight:600;font-variant-numeric:tabular-nums}
 .out{color:var(--bad)}.in{color:var(--good)}
-.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 14px}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 14px}
 .act{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 4px;text-align:center;font-weight:600;font-size:13px;color:var(--ink);cursor:pointer;width:auto;margin:0}
 .act i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;margin:0 auto 6px;font-style:normal}
 .vcard{margin:14px;border-radius:20px;padding:20px;color:#fff;min-height:170px;background:radial-gradient(circle at 85% 0,#a05be0 0,transparent 45%),linear-gradient(135deg,var(--p1),var(--p2));display:flex;flex-direction:column;justify-content:space-between}
@@ -75,7 +75,7 @@ const money=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
 const hash=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const gen=()=>String(Math.floor(100000+Math.random()*900000));
-const P={bank:'<line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/>',mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',userplus:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',card:'<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>',piggy:'<path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/>',up:'<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',down:'<path d="M17 7 7 17"/><path d="M17 17H7V7"/>',swap:'<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>'};
+const P={bank:'<line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/>',mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',userplus:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',card:'<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>',piggy:'<path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/>',up:'<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',down:'<path d="M17 7 7 17"/><path d="M17 17H7V7"/>',swap:'<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',bill:'<path d="M4 3h13l3 3v15H4z"/><path d="M8 8h8M8 12h8M8 16h5"/>',deposit:'<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/>'};
 const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 const setErr=m=>{$('#err').textContent=m};
 const go=v=>{view=v;render()};
@@ -124,8 +124,8 @@ function shell(){
  let body='';
  if(tab==='home')body=`<div class="hero"><div class="top"><div><small>Good day</small><h1>${first}</h1></div><button class="btn ghost" style="width:auto;margin:0;padding:8px 12px;color:#fff;border-color:rgba(255,255,255,.4)" id="lo">Sign out</button></div></div>
   <div class="pull"><div class="card"><small style="color:var(--mute)">Total balance</small><div class="serif" style="font-size:32px;font-weight:700">${money(u.checking+u.savings)}</div>${accs}</div></div>
-  <div class="actions"><button class="act" data-t="transfer"><i>${ic('up')}</i>Send</button><button class="act" data-t="transfer"><i>${ic('swap')}</i>Move</button><button class="act" data-t="activity"><i>${ic('clock')}</i>History</button></div>
-  <div class="vcard"><div class="meta"><b class="serif" style="font-size:16px">Sandbox Savings</b><span>Debit</span></div><div class="num">•••• •••• •••• ${u.acct.slice(-4)}</div><div class="meta"><span>${esc(u.name.toUpperCase())}</span></div></div>
+  <div class="actions"><button class="act" data-t="transfer"><i>${ic('up')}</i>Send</button><button class="act" data-t="deposits"><i>${ic('deposit')}</i>Deposit</button><button class="act" data-t="transfer"><i>${ic('bill')}</i>Pay bills</button><button class="act" data-t="activity"><i>${ic('clock')}</i>History</button></div>
+  <div class="vcard"><div class="meta"><b class="serif" style="font-size:16px">Kekepe Bank</b><span>Debit · Virtual</span></div><div class="num">•••• •••• •••• ${u.acct.slice(-4)}</div><div class="meta"><span>${esc(u.name.toUpperCase())}</span></div></div>
   <div class="card"><h2>Recent activity</h2>${txRows(hist.slice(0,4))}</div>`;
  if(tab==='accounts')body=`<div class="hero"><h1>Accounts</h1><small>Account no. ${u.acct}</small></div><div class="pull"><div class="card">${accs}</div></div>`;
  if(tab==='transfer')body=`<div class="hero"><h1>Transfer</h1><small>Send to yourself or a friend’s practice account</small></div><div class="pull"><div class="card">
@@ -134,14 +134,19 @@ function shell(){
   <div id="oth" hidden><label for="em">Their email</label><input id="em" type="email"></div>
   <label for="amt">Amount</label><input id="amt" inputmode="decimal" placeholder="0.00">
   <div class="err" id="err" role="alert"></div><button class="btn" id="send">Send money</button></div></div>`;
+ if(tab==='deposits')body=`<div class="hero"><h1>Deposits</h1><small>Add play money to checking</small></div><div class="pull"><div class="card"><label for="depamt">Amount</label><input id="depamt" inputmode="decimal" placeholder="0.00"><div class="err" id="err" role="alert"></div><button class="btn" id="dep">Deposit</button></div></div>`;
  if(tab==='activity')body=`<div class="hero"><h1>Activity</h1><small>Everything that moved</small></div><div class="pull"><div class="card">${txRows(hist)}</div></div>`;
- const tabs=[['home','home','Home'],['accounts','wallet','Accounts'],['transfer','swap','Transfer'],['activity','clock','Activity']];
+ const tabs=[['home','home','Home'],['accounts','wallet','Accounts'],['transfer','swap','Transfer'],['deposits','deposit','Deposits'],['activity','clock','Activity']];
  app.innerHTML=body+`<nav><div>${tabs.map(t=>`<button data-tab="${t[0]}" ${tab===t[0]?'aria-current="page"':''}><span>${ic(t[1])}</span>${t[2]}</button>`).join('')}</div></nav>`;
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;shell()});
  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;shell()});
  if($('#lo'))$('#lo').onclick=logout;
  if($('#to')){$('#to').onchange=e=>{$('#oth').hidden=e.target.value!=='other'};$('#send').onclick=send}
+ if($('#dep'))$('#dep').onclick=deposit;
  window.scrollTo(0,0);
+}
+async function deposit(){
+ try{await api('/api/deposit',{amount:parseFloat($('#depamt').value)});U=await api('/api/me');tab='home';shell();toast('Deposited')}catch(e){setErr(e.message)}
 }
 async function send(){
  const from=$('#from').value,to=$('#to').value,amount=parseFloat($('#amt').value),email=$('#em')?$('#em').value.trim().toLowerCase():'';

@@ -78,6 +78,19 @@ const actions = {
     return ok({ name: d.name, acct: d.acct, checking: d.checking / 100, savings: d.savings / 100,
       tx: tx.docs.map((x) => ({ ...x.data(), a: x.data().a / 100 })) });
   },
+  async deposit(b) {
+    const s = await getSession();
+    if (!s) return fail('Not signed in.', 401);
+    const cents = Math.round(Number(b.amount) * 100);
+    if (!Number.isFinite(cents) || cents <= 0) throw new E('Enter an amount greater than zero.');
+    const ref = db.doc(`users/${s.email}`);
+    await db.runTransaction(async (t) => {
+      await t.get(ref);
+      t.update(ref, { checking: FieldValue.increment(cents) });
+      t.set(ref.collection('tx').doc(), { t: Date.now(), d: 'Deposit', a: cents, acc: 'checking' });
+    });
+    return ok();
+  },
   async transfer(b) {
     const s = await getSession();
     if (!s) return fail('Not signed in.', 401);
