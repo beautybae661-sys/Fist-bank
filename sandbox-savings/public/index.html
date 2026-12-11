@@ -65,7 +65,8 @@ svg{display:block;flex:none}
 nav svg{width:22px;height:22px;margin:0 auto 3px}
 .vrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .vrow:first-of-type{border-top:0}
-.vlogo{width:38px;height:38px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font:700 14px Inter,sans-serif;color:var(--p2)}
+.vlogo{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none}
+.vlogo svg{width:22px;height:22px}
 .vmeta{flex:1}.vmeta small{display:block;color:var(--mute)}
 .vpay{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border:0;border-radius:10px;padding:8px 14px;font:600 13px Inter,sans-serif;cursor:pointer;width:auto;margin:0}
 .vamt{font-weight:600;margin-right:10px;color:var(--mute);font-size:13px}
@@ -155,8 +156,14 @@ function shell(){
   <label for="amt">Amount</label><input id="amt" inputmode="decimal" placeholder="0.00">
   <div class="err" id="err" role="alert"></div><button class="btn" id="send">Send money</button></div></div>`;
  if(tab==='deposits')body=`<div class="hero"><h1>Deposits</h1><small>Add Sandbox money to checking</small></div><div class="pull"><div class="card"><label for="depamt">Amount</label><input id="depamt" inputmode="decimal" placeholder="0.00"><div class="err" id="err" role="alert"></div><button class="btn" id="dep">Deposit</button></div></div>`;
- if(tab==='billpay'){const V=[['Metro Power & Light','45.00'],['Citywide Water Co.','22.50'],['Nova Wireless','60.00'],['Streamline Internet','55.00'],['Evergreen Insurance','120.00']];
-  body=`<div class="hero"><h1>Pay bills</h1><small>Checking · ${money(u.checking)}</small></div><div class="pull"><div class="card">${V.map(([n,a],i)=>`<div class="vrow"><div class="vlogo">${esc(n[0])}</div><div class="vmeta">${esc(n)}<small>Last paid —</small></div><span class="vamt">$${a}</span><button class="vpay" data-v="${esc(n)}" data-a="${a}">Pay</button></div>`).join('')}</div></div>
+ if(tab==='billpay'){const VL={
+   'Metro Power & Light':{bg:'linear-gradient(135deg,#f59e0b,#b45309)',svg:'<path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#fff"/>'},
+   'Citywide Water Co.':{bg:'linear-gradient(135deg,#38bdf8,#0369a1)',svg:'<path d="M12 2c4 5 7 8.5 7 12a7 7 0 0 1-14 0c0-3.5 3-7 7-12z" fill="#fff"/>'},
+   'Nova Wireless':{bg:'linear-gradient(135deg,#a78bfa,#5b21b6)',svg:'<path d="M12 19a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z" fill="#fff"/><path d="M8.5 15.5a5 5 0 0 1 7 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M5.5 12.5a9 9 0 0 1 13 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>'},
+   'Streamline Internet':{bg:'linear-gradient(135deg,#34d399,#047857)',svg:'<path d="M4 7c5-3 11-3 16 0M3 12c6-3.5 12-3.5 18 0M5.5 17c4-2 9-2 13 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>'},
+   'Evergreen Insurance':{bg:'linear-gradient(135deg,#4ade80,#166534)',svg:'<path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6z" fill="#fff" fill-opacity=".9"/><path d="m9 12 2 2 4-4" stroke="#166534" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'}
+  };const V=[['Metro Power & Light','45.00'],['Citywide Water Co.','22.50'],['Nova Wireless','60.00'],['Streamline Internet','55.00'],['Evergreen Insurance','120.00']];
+  body=`<div class="hero"><h1>Pay bills</h1><small>Checking · ${money(u.checking)}</small></div><div class="pull"><div class="card">${V.map(([n,a])=>`<div class="vrow"><div class="vlogo" style="background:${VL[n].bg}"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">${VL[n].svg}</svg></div><div class="vmeta">${esc(n)}<small>Last paid —</small></div><span class="vamt">$${a}</span><button class="vpay" data-v="${esc(n)}" data-a="${a}">Pay</button></div>`).join('')}</div></div>
   <div class="err" id="err" role="alert" style="margin:0 28px"></div>`}
  if(tab==='activity')body=`<div class="hero"><h1>Activity</h1><small>Everything that moved</small></div><div class="pull"><div class="card">${txRows(hist)}</div></div>`;
  const tabs=[['home','home','Home'],['accounts','wallet','Accounts'],['transfer','swap','Transfer'],['billpay','bill','Pay bills'],['deposits','deposit','Deposits'],['activity','clock','Activity']];

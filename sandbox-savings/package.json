@@ -9,6 +9,7 @@
   "dependencies": {
     "@getbrevo/brevo": "^6.2.0",
     "bcryptjs": "^2.4.3",
+    "dotenv": "^18.0.10",
     "firebase-admin": "^12.6.0",
     "jose": "^5.9.3",
     "next": "14.2.15",
