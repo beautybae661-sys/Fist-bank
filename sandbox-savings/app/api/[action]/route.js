@@ -80,6 +80,7 @@ const actions = {
     if (!u.exists) return fail('Not signed in.', 401);
     const d = u.data();
     return ok({ name: d.name, acct: d.acct, checking: d.checking / 100, savings: d.savings / 100,
+      bills: d.bills || {},
       tx: tx.docs.map((x) => ({ ...x.data(), a: x.data().a / 100 })) });
   },
   async deposit(b) {
@@ -103,11 +104,12 @@ const actions = {
     if (!vendor) throw new E('Choose a vendor.');
     if (!Number.isFinite(cents) || cents <= 0) throw new E('Enter an amount greater than zero.');
     const ref = db.doc(`users/${s.email}`);
+    const now = Date.now();
     await db.runTransaction(async (t) => {
       const u = await t.get(ref);
       if (u.data().checking < cents) throw new E('Not enough in checking.');
-      t.update(ref, { checking: FieldValue.increment(-cents) });
-      t.set(ref.collection('tx').doc(), { t: Date.now(), d: 'Bill payment — ' + vendor, a: -cents, acc: 'checking' });
+      t.update(ref, { checking: FieldValue.increment(-cents), [`bills.${vendor}`]: now });
+      t.set(ref.collection('tx').doc(), { t: now, d: 'Bill payment — ' + vendor, a: -cents, acc: 'checking' });
     });
     return ok();
   },
