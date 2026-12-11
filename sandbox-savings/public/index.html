@@ -63,6 +63,13 @@ svg{display:block;flex:none}
 .logo svg{width:28px;height:28px}
 .act i svg{width:18px;height:18px}
 nav svg{width:22px;height:22px;margin:0 auto 3px}
+.lbl-row{display:flex;justify-content:space-between;align-items:center;margin:14px 0 5px}
+.lbl-row label{margin:0}
+.tiny{background:none;border:0;color:var(--p2);font:600 12px Inter,sans-serif;cursor:pointer;padding:0;width:auto}
+.hl{border:2px solid var(--p2)}
+.hint{display:block;color:var(--mute);font-size:12px;margin-top:4px}
+.switch{text-align:center;color:var(--mute);font-size:14px;margin:16px 0 0}
+.link2{background:none;border:0;color:var(--p2);font-weight:700;cursor:pointer;padding:0;width:auto;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -82,13 +89,20 @@ const go=v=>{view=v;render()};
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.style.opacity=0,1800);setTimeout(()=>t.remove(),2200)}
 
 function render(){
- if(view==='login'){app.innerHTML=`<div class="auth"><div class="logo">${ic('bank')}</div><h1>Welcome back</h1><p>Sign in to Sandbox Savings</p>
-  <div class="card"><label for="e">Email</label><input id="e" type="email" autocomplete="email">
-  <label for="p">Password</label><input id="p" type="password" autocomplete="current-password">
-  <div class="err" id="err" role="alert"></div><button class="btn" id="go">Sign in</button>
-  <button class="btn ghost" id="to">Create an account</button></div></div>`;
-  $('#go').onclick=login;$('#to').onclick=()=>go('signup')}
- else if(view==='signup'){app.innerHTML=`<div class="auth"><div class="logo">${ic('userplus')}</div><h1>Open an account</h1><p>You start with ${money(1000)} of play money</p>
+ if(view==='login'){app.innerHTML=`<div class="auth"><div class="logo">${ic('bank')}</div><h1>Welcome back</h1><p>Sign in to Kekepe Bank</p>
+  <div class="card">
+  <div class="lbl-row"><label for="acct">Account Number</label><button type="button" class="tiny" id="fa">Forgot account number?</button></div>
+  <input id="acct" class="hl" inputmode="numeric" placeholder="0000000000" autocomplete="username">
+  <div class="lbl-row"><label for="p">Password</label><button type="button" class="tiny" id="fp">Forgot password?</button></div>
+  <input id="p" type="password" autocomplete="current-password">
+  <small class="hint">Enter your password.</small>
+  <div class="err" id="err" role="alert"></div><button class="btn" id="go">Continue</button>
+  <p class="switch">New here? <button type="button" class="link2" id="to">Create an account</button></p>
+  </div></div>`;
+  $('#go').onclick=login;$('#to').onclick=()=>go('signup');
+  $('#fa').onclick=()=>setErr('Contact support to recover your account number.');
+  $('#fp').onclick=()=>setErr('Contact support to reset your password.')}
+ else if(view==='signup'){app.innerHTML=`<div class="auth"><div class="logo">${ic('userplus')}</div><h1>Open an account</h1><p>You start with ${money(1000)} of Fed Trust Fund</p>
   <div class="card"><label for="n">Name</label><input id="n" autocomplete="name">
   <label for="e">Email</label><input id="e" type="email" autocomplete="email">
   <label for="p">Password (8+ characters)</label><input id="p" type="password" autocomplete="new-password">
@@ -111,7 +125,7 @@ async function verify(){
  try{await api('/api/verify',{email:pending.email,code:$('#c').value.trim()});pending=null;await boot();toast('Welcome aboard!')}catch(e){setErr(e.message)}
 }
 async function login(){
- try{await api('/api/login',{email:$('#e').value.trim().toLowerCase(),password:$('#p').value});await boot();toast('Welcome back!')}catch(e){setErr(e.message)}
+ try{await api('/api/login',{account:$('#acct').value.trim(),password:$('#p').value});await boot();toast('Welcome back!')}catch(e){setErr(e.message)}
 }
 async function logout(){await api('/api/logout',{}).catch(()=>{});U=null;go('login')}
 async function boot(){try{U=await api('/api/me');tab='home';view='app'}catch(e){U=null;view=pending?view:'login'}render()}
