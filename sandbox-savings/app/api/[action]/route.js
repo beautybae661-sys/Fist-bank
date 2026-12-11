@@ -95,6 +95,22 @@ const actions = {
     });
     return ok();
   },
+  async payBill(b) {
+    const s = await getSession();
+    if (!s) return fail('Not signed in.', 401);
+    const vendor = String(b.vendor || '').trim().slice(0, 60);
+    const cents = Math.round(Number(b.amount) * 100);
+    if (!vendor) throw new E('Choose a vendor.');
+    if (!Number.isFinite(cents) || cents <= 0) throw new E('Enter an amount greater than zero.');
+    const ref = db.doc(`users/${s.email}`);
+    await db.runTransaction(async (t) => {
+      const u = await t.get(ref);
+      if (u.data().checking < cents) throw new E('Not enough in checking.');
+      t.update(ref, { checking: FieldValue.increment(-cents) });
+      t.set(ref.collection('tx').doc(), { t: Date.now(), d: 'Bill payment — ' + vendor, a: -cents, acc: 'checking' });
+    });
+    return ok();
+  },
   async transfer(b) {
     const s = await getSession();
     if (!s) return fail('Not signed in.', 401);

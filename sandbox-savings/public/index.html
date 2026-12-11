@@ -63,6 +63,12 @@ svg{display:block;flex:none}
 .logo svg{width:28px;height:28px}
 .act i svg{width:18px;height:18px}
 nav svg{width:22px;height:22px;margin:0 auto 3px}
+.vrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.vrow:first-of-type{border-top:0}
+.vlogo{width:38px;height:38px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font:700 14px Inter,sans-serif;color:var(--p2)}
+.vmeta{flex:1}.vmeta small{display:block;color:var(--mute)}
+.vpay{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border:0;border-radius:10px;padding:8px 14px;font:600 13px Inter,sans-serif;cursor:pointer;width:auto;margin:0}
+.vamt{font-weight:600;margin-right:10px;color:var(--mute);font-size:13px}
 .lbl-row{display:flex;justify-content:space-between;align-items:center;margin:14px 0 5px}
 .lbl-row label{margin:0}
 .tiny{background:none;border:0;color:var(--p2);font:600 12px Inter,sans-serif;cursor:pointer;padding:0;width:auto}
@@ -138,7 +144,7 @@ function shell(){
  let body='';
  if(tab==='home')body=`<div class="hero"><div class="top"><div><small>Good day</small><h1>${first}</h1></div><button class="btn ghost" style="width:auto;margin:0;padding:8px 12px;color:#fff;border-color:rgba(255,255,255,.4)" id="lo">Sign out</button></div></div>
   <div class="pull"><div class="card"><small style="color:var(--mute)">Total balance</small><div class="serif" style="font-size:32px;font-weight:700">${money(u.checking+u.savings)}</div>${accs}</div></div>
-  <div class="actions"><button class="act" data-t="transfer"><i>${ic('up')}</i>Send</button><button class="act" data-t="deposits"><i>${ic('deposit')}</i>Deposit</button><button class="act" data-t="transfer"><i>${ic('bill')}</i>Pay bills</button><button class="act" data-t="activity"><i>${ic('clock')}</i>History</button></div>
+  <div class="actions"><button class="act" data-t="transfer"><i>${ic('up')}</i>Send</button><button class="act" data-t="deposits"><i>${ic('deposit')}</i>Deposit</button><button class="act" data-t="billpay"><i>${ic('bill')}</i>Pay bills</button><button class="act" data-t="activity"><i>${ic('clock')}</i>History</button></div>
   <div class="vcard"><div class="meta"><b class="serif" style="font-size:16px">Kekepe Bank</b><span>Debit · Virtual</span></div><div class="num">•••• •••• •••• ${u.acct.slice(-4)}</div><div class="meta"><span>${esc(u.name.toUpperCase())}</span></div></div>
   <div class="card"><h2>Recent activity</h2>${txRows(hist.slice(0,4))}</div>`;
  if(tab==='accounts')body=`<div class="hero"><h1>Accounts</h1><small>Account no. ${u.acct}</small></div><div class="pull"><div class="card">${accs}</div></div>`;
@@ -148,19 +154,26 @@ function shell(){
   <div id="oth" hidden><label for="em">Their email</label><input id="em" type="email"></div>
   <label for="amt">Amount</label><input id="amt" inputmode="decimal" placeholder="0.00">
   <div class="err" id="err" role="alert"></div><button class="btn" id="send">Send money</button></div></div>`;
- if(tab==='deposits')body=`<div class="hero"><h1>Deposits</h1><small>Add play money to checking</small></div><div class="pull"><div class="card"><label for="depamt">Amount</label><input id="depamt" inputmode="decimal" placeholder="0.00"><div class="err" id="err" role="alert"></div><button class="btn" id="dep">Deposit</button></div></div>`;
+ if(tab==='deposits')body=`<div class="hero"><h1>Deposits</h1><small>Add Sandbox money to checking</small></div><div class="pull"><div class="card"><label for="depamt">Amount</label><input id="depamt" inputmode="decimal" placeholder="0.00"><div class="err" id="err" role="alert"></div><button class="btn" id="dep">Deposit</button></div></div>`;
+ if(tab==='billpay'){const V=[['Metro Power & Light','45.00'],['Citywide Water Co.','22.50'],['Nova Wireless','60.00'],['Streamline Internet','55.00'],['Evergreen Insurance','120.00']];
+  body=`<div class="hero"><h1>Pay bills</h1><small>Checking · ${money(u.checking)}</small></div><div class="pull"><div class="card">${V.map(([n,a],i)=>`<div class="vrow"><div class="vlogo">${esc(n[0])}</div><div class="vmeta">${esc(n)}<small>Last paid —</small></div><span class="vamt">$${a}</span><button class="vpay" data-v="${esc(n)}" data-a="${a}">Pay</button></div>`).join('')}</div></div>
+  <div class="err" id="err" role="alert" style="margin:0 28px"></div>`}
  if(tab==='activity')body=`<div class="hero"><h1>Activity</h1><small>Everything that moved</small></div><div class="pull"><div class="card">${txRows(hist)}</div></div>`;
- const tabs=[['home','home','Home'],['accounts','wallet','Accounts'],['transfer','swap','Transfer'],['deposits','deposit','Deposits'],['activity','clock','Activity']];
+ const tabs=[['home','home','Home'],['accounts','wallet','Accounts'],['transfer','swap','Transfer'],['billpay','bill','Pay bills'],['deposits','deposit','Deposits'],['activity','clock','Activity']];
  app.innerHTML=body+`<nav><div>${tabs.map(t=>`<button data-tab="${t[0]}" ${tab===t[0]?'aria-current="page"':''}><span>${ic(t[1])}</span>${t[2]}</button>`).join('')}</div></nav>`;
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;shell()});
  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;shell()});
  if($('#lo'))$('#lo').onclick=logout;
  if($('#to')){$('#to').onchange=e=>{$('#oth').hidden=e.target.value!=='other'};$('#send').onclick=send}
  if($('#dep'))$('#dep').onclick=deposit;
+ document.querySelectorAll('.vpay').forEach(b=>b.onclick=()=>payBill(b.dataset.v,b.dataset.a));
  window.scrollTo(0,0);
 }
 async function deposit(){
  try{await api('/api/deposit',{amount:parseFloat($('#depamt').value)});U=await api('/api/me');tab='home';shell();toast('Deposited')}catch(e){setErr(e.message)}
+}
+async function payBill(vendor,amount){
+ try{await api('/api/payBill',{vendor,amount:parseFloat(amount)});U=await api('/api/me');shell();toast('Paid '+vendor)}catch(e){setErr(e.message)}
 }
 async function send(){
  const from=$('#from').value,to=$('#to').value,amount=parseFloat($('#amt').value),email=$('#em')?$('#em').value.trim().toLowerCase():'';
