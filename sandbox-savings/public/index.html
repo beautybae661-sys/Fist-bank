@@ -170,7 +170,7 @@ function shell(){
  const accs=`<div class="acc"><div class="ico">${ic('card')}</div><div class="grow">Checking<small>•••• ${u.acct.slice(-4)}</small></div><div class="amt">${money(u.checking)}</div></div>
  <div class="acc"><div class="ico">${ic('piggy')}</div><div class="grow">Savings<small>Earn while you save</small></div><div class="amt">${money(u.savings)}</div></div>`;
  let body='';
- if(tab==='home')body=`<div class="hero"><div class="top"><div><small>Good day</small><h1>${first}</h1></div><button class="btn ghost" style="width:auto;margin:0;padding:8px 12px;color:#fff;border-color:rgba(255,255,255,.4)" id="lo">Sign out</button></div></div>
+ if(tab==='home')body=`<div class="hero"><div class="top"><div><small>Good day</small><h1>${first}</h1><small style="opacity:.8">Account • ${u.acct}</small></div><button class="btn ghost" style="width:auto;margin:0;padding:8px 12px;color:#fff;border-color:rgba(255,255,255,.4)" id="lo">Sign out</button></div></div>
   <div class="pull"><div class="card"><small style="color:var(--mute)">Total balance</small><div class="serif" style="font-size:32px;font-weight:700">${money(u.checking+u.savings)}</div>${accs}</div></div>
   <div class="actions"><button class="act" data-t="transfer"><i>${ic('up')}</i>Send</button><button class="act" data-t="deposits"><i>${ic('deposit')}</i>Deposit</button><button class="act" data-t="billpay"><i>${ic('bill')}</i>Pay bills</button><button class="act" data-t="activity"><i>${ic('clock')}</i>History</button></div>
   <div class="vcard"><div class="meta"><b class="serif" style="font-size:16px">Sandbox Savings</b><span>Debit · Virtual</span></div><div class="num">•••• •••• •••• ${u.acct.slice(-4)}</div><div class="meta"><span>${esc(u.name.toUpperCase())}</span></div></div>
