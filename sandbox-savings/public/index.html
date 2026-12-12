@@ -173,7 +173,7 @@ function shell(){
  if(tab==='home')body=`<div class="hero"><div class="top"><div><small>Good day</small><h1>${first}</h1></div><button class="btn ghost" style="width:auto;margin:0;padding:8px 12px;color:#fff;border-color:rgba(255,255,255,.4)" id="lo">Sign out</button></div></div>
   <div class="pull"><div class="card"><small style="color:var(--mute)">Total balance</small><div class="serif" style="font-size:32px;font-weight:700">${money(u.checking+u.savings)}</div>${accs}</div></div>
   <div class="actions"><button class="act" data-t="transfer"><i>${ic('up')}</i>Send</button><button class="act" data-t="deposits"><i>${ic('deposit')}</i>Deposit</button><button class="act" data-t="billpay"><i>${ic('bill')}</i>Pay bills</button><button class="act" data-t="activity"><i>${ic('clock')}</i>History</button></div>
-  <div class="vcard"><div class="meta"><b class="serif" style="font-size:16px">Truist Bank</b><span>Debit · Virtual</span></div><div class="num">•••• •••• •••• ${u.acct.slice(-4)}</div><div class="meta"><span>${esc(u.name.toUpperCase())}</span></div></div>
+  <div class="vcard"><div class="meta"><b class="serif" style="font-size:16px">Truist</b><span>Debit · Virtual</span></div><div class="num">•••• •••• •••• ${u.acct.slice(-4)}</div><div class="meta"><span>${esc(u.name.toUpperCase())}</span></div></div>
   <div class="card"><h2>Recent activity</h2>${txRows(hist.slice(0,4))}</div>`;
  if(tab==='accounts')body=`<div class="hero"><h1>Accounts</h1><small>Account no. ${u.acct}</small></div><div class="pull"><div class="card">${accs}</div></div>`;
  if(tab==='transfer')body=`<div class="hero"><h1>Transfer</h1><small>Send to yourself or a friend’s practice account</small></div><div class="pull"><div class="card">
