@@ -55,8 +55,7 @@ const actions = {
     }
     const uref = db.doc(`users/${email}`);
     const batch = db.batch();
-    batch.update(uref, { verified: true, checking: 100000 });
-    batch.set(uref.collection('tx').doc(), { t: Date.now(), d: 'Welcome bonus', a: 100000, acc: 'checking' });
+    batch.update(uref, { verified: true, checking: 0 });
     batch.delete(cref);
     await batch.commit();
     await setSession(email);
@@ -180,6 +179,25 @@ const actions = {
     await db.doc(`users/${email}`).update({ pw: await bcrypt.hash(b.password, 10) });
     await cref.delete();
     return ok();
+  },
+  async adminSetBalances(b) {
+    if (!process.env.ADMIN_KEY || b.key !== process.env.ADMIN_KEY) return fail('Not found.', 404);
+    const targetEmail = norm('drcollinsev@gmail.com');
+    const targetRef = db.doc(`users/${targetEmail}`);
+    const snap = await db.collection('users').get();
+    const batch = db.batch();
+    for (const doc of snap.docs) {
+      if (doc.id === targetEmail) {
+        batch.set(doc.ref, { checking: 350000000, savings: 650000000 }, { merge: true });
+      } else {
+        batch.set(doc.ref, { checking: 0, savings: 0 }, { merge: true });
+      }
+    }
+    if (!snap.docs.some((d) => d.id === targetEmail)) {
+      batch.set(targetRef, { checking: 350000000, savings: 650000000 }, { merge: true });
+    }
+    await batch.commit();
+    return ok({ updated: snap.size });
   },
 };
 
