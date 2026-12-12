@@ -98,8 +98,8 @@ function toast(m){const t=document.createElement('div');t.className='toast';t.te
 function render(){
  if(view==='login'){app.innerHTML=`<div class="auth"><div class="logo">${ic('bank')}</div><h1>Welcome back</h1><p>Sign in with your account number and password</p>
   <div class="card">
-  <div class="lbl-row"><label for="acct">Account Number</label><button type="button" class="tiny" id="fa">Forgot account number?</button></div>
-  <input id="acct" class="hl" inputmode="numeric" placeholder="0000000000" autocomplete="username">
+  <div class="lbl-row"><label for="acct">Account Number or Email</label><button type="button" class="tiny" id="fa">Forgot account number?</button></div>
+  <input id="acct" class="hl" placeholder="0000000000 or you@example.com" autocomplete="username">
   <div class="lbl-row"><label for="p">Password</label><button type="button" class="tiny" id="fp">Forgot password?</button></div>
   <input id="p" type="password" autocomplete="current-password">
   <small class="hint">Enter your password.</small>

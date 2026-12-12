@@ -63,12 +63,22 @@ const actions = {
     return ok();
   },
   async login(b) {
-    const acct = String(b.account || '').trim();
-    if (!acct) throw new E('Enter your account number.');
-    const snap = await db.collection('users').where('acct', '==', acct).limit(1).get();
-    if (snap.empty) throw new E('Account number or password is incorrect.');
-    const doc = snap.docs[0], d = doc.data();
-    if (!(await bcrypt.compare(String(b.password || ''), d.pw))) throw new E('Account number or password is incorrect.');
+    const idRaw = String(b.account || b.identifier || '').trim();
+    if (!idRaw) throw new E('Enter your account number or email.');
+    let doc;
+    if (idRaw.includes('@')) {
+      const email = norm(idRaw);
+      const uref = db.doc(`users/${email}`);
+      const snap = await uref.get();
+      if (!snap.exists) throw new E('Account number/email or password is incorrect.');
+      doc = snap;
+    } else {
+      const snap = await db.collection('users').where('acct', '==', idRaw).limit(1).get();
+      if (snap.empty) throw new E('Account number/email or password is incorrect.');
+      doc = snap.docs[0];
+    }
+    const d = doc.data();
+    if (!(await bcrypt.compare(String(b.password || ''), d.pw))) throw new E('Account number/email or password is incorrect.');
     if (!d.verified) throw new E('Finish signing up first: create the account again to get a new code.');
     await setSession(doc.id);
     return ok();
