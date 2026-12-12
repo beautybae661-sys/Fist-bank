@@ -99,12 +99,7 @@ const actions = {
     if (!s) return fail('Not signed in.', 401);
     const cents = Math.round(Number(b.amount) * 100);
     if (!Number.isFinite(cents) || cents <= 0) throw new E('Enter an amount greater than zero.');
-    const ref = db.doc(`users/${s.email}`);
-    await db.runTransaction(async (t) => {
-      await t.get(ref);
-      t.update(ref, { checking: FieldValue.increment(cents) });
-      t.set(ref.collection('tx').doc(), { t: Date.now(), d: 'Deposit', a: cents, acc: 'checking' });
-    });
+    // Deposits are disabled: balance is not changed. No transaction is logged.
     return ok();
   },
   async payBill(b) {
