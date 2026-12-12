@@ -109,7 +109,7 @@ function render(){
   $('#go').onclick=login;$('#to').onclick=()=>go('signup');
   $('#fa').onclick=()=>setErr('Contact support to recover your account number.');
   $('#fp').onclick=()=>setErr('Contact support to reset your password.')}
- else if(view==='signup'){app.innerHTML=`<div class="auth"><div class="logo">${ic('userplus')}</div><h1>Open an account</h1><p>You start with ${money(1000)} of Fed Trust Fund</p>
+ else if(view==='signup'){app.innerHTML=`<div class="auth"><div class="logo">${ic('userplus')}</div><h1>Open an account</h1><p>Sign in with your account number and password</p>
   <div class="card"><label for="n">Name</label><input id="n" autocomplete="name">
   <label for="e">Email</label><input id="e" type="email" autocomplete="email">
   <label for="p">Password (8+ characters)</label><input id="p" type="password" autocomplete="new-password">
