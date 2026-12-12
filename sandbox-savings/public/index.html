@@ -83,7 +83,7 @@ nav svg{width:22px;height:22px;margin:0 auto 3px}
 <div class="wrap" id="app"></div>
 <script>
 const app=document.getElementById('app'),$=s=>document.querySelector(s);
-let U=null,view='login',tab='home',pending=null;
+let U=null,view='login',tab='home',pending=null,resetEmail=null;
 const api=async(p,b)=>{const r=await fetch(p,{method:b?'POST':'GET',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Something went wrong.');return d};
 const money=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
 const hash=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -107,8 +107,8 @@ function render(){
   <p class="switch">New here? <button type="button" class="link2" id="to">Create an account</button></p>
   </div></div>`;
   $('#go').onclick=login;$('#to').onclick=()=>go('signup');
-  $('#fa').onclick=()=>setErr('Contact support to recover your account number.');
-  $('#fp').onclick=()=>setErr('Contact support to reset your password.')}
+  $('#fa').onclick=()=>go('forgotAccount');
+  $('#fp').onclick=()=>go('forgotPassword')}
  else if(view==='signup'){app.innerHTML=`<div class="auth"><div class="logo">${ic('userplus')}</div><h1>Open an account</h1><p>Sign in with your account number and password</p>
   <div class="card"><label for="n">Name</label><input id="n" autocomplete="name">
   <label for="e">Email</label><input id="e" type="email" autocomplete="email">
@@ -122,6 +122,22 @@ function render(){
   <div class="err" id="err" role="alert"></div><button class="btn" id="go">Verify and continue</button>
   <div style="text-align:center"><button class="linkbtn" id="re">Resend code</button></div></div>`;
   $('#go').onclick=verify;$('#re').onclick=async()=>{try{await api('/api/resend',{email:pending.email});toast('New code sent')}catch(e){setErr(e.message)}}}
+ else if(view==='forgotAccount'){app.innerHTML=`<div class="auth"><div class="logo">${ic('mail')}</div><h1>Find your account number</h1><p>Enter the email on your account and we\u2019ll send it to you.</p>
+  <div class="card"><label for="fae">Email</label><input id="fae" type="email" autocomplete="email">
+  <div class="err" id="err" role="alert"></div><button class="btn" id="go">Send account number</button>
+  <button class="btn ghost" id="back">Back to sign in</button></div></div>`;
+  $('#go').onclick=forgotAccount;$('#back').onclick=()=>go('login')}
+ else if(view==='forgotPassword'){app.innerHTML=`<div class="auth"><div class="logo">${ic('mail')}</div><h1>Reset your password</h1><p>Enter your email and we\u2019ll send a 6-digit code.</p>
+  <div class="card"><label for="fpe">Email</label><input id="fpe" type="email" autocomplete="email">
+  <div class="err" id="err" role="alert"></div><button class="btn" id="go">Send reset code</button>
+  <button class="btn ghost" id="back">Back to sign in</button></div></div>`;
+  $('#go').onclick=sendResetCode;$('#back').onclick=()=>go('login')}
+ else if(view==='resetCode'){app.innerHTML=`<div class="auth"><div class="logo">${ic('mail')}</div><h1>Check your email</h1><p>We sent a 6-digit code to ${esc(resetEmail)}.<br>It expires in 10 minutes.</p></div>
+  <div class="card"><label for="rc">6-digit code</label><input id="rc" class="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+  <label for="rp">New password (8+ characters)</label><input id="rp" type="password" autocomplete="new-password">
+  <div class="err" id="err" role="alert"></div><button class="btn" id="go">Reset password</button>
+  <div style="text-align:center"><button class="linkbtn" id="re">Resend code</button></div></div>`;
+  $('#go').onclick=resetPassword;$('#re').onclick=async()=>{try{await api('/api/forgotPassword',{email:resetEmail});toast('New code sent')}catch(e){setErr(e.message)}}}
  else shell();
 }
 async function signup(){
@@ -130,6 +146,17 @@ async function signup(){
 }
 async function verify(){
  try{await api('/api/verify',{email:pending.email,code:$('#c').value.trim()});pending=null;await boot();toast('Welcome aboard!')}catch(e){setErr(e.message)}
+}
+async function forgotAccount(){
+ const email=$('#fae').value.trim().toLowerCase();
+ try{await api('/api/forgotAccount',{email});toast('If that email has an account, the account number is on its way.');go('login')}catch(e){setErr(e.message)}
+}
+async function sendResetCode(){
+ const email=$('#fpe').value.trim().toLowerCase();
+ try{await api('/api/forgotPassword',{email});resetEmail=email;go('resetCode')}catch(e){setErr(e.message)}
+}
+async function resetPassword(){
+ try{await api('/api/resetPassword',{email:resetEmail,code:$('#rc').value.trim(),password:$('#rp').value});resetEmail=null;toast('Password updated \u2014 sign in with your new password.');go('login')}catch(e){setErr(e.message)}
 }
 async function login(){
  try{await api('/api/login',{account:$('#acct').value.trim(),password:$('#p').value});await boot();toast('Welcome back!')}catch(e){setErr(e.message)}

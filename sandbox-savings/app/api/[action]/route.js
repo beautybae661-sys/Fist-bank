@@ -4,7 +4,7 @@ import crypto from 'crypto';
 import { FieldValue } from 'firebase-admin/firestore';
 import { db } from '../../../lib/firebase';
 import { setSession, getSession, clearSession } from '../../../lib/session';
-import { sendCodeEmail } from '../../../lib/mail';
+import { sendCodeEmail, sendAccountNumberEmail } from '../../../lib/mail';
 
 export const runtime = 'nodejs';
 class E extends Error {}
@@ -14,13 +14,13 @@ const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const EMAIL = /^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/;
 const norm = (e) => String(e || '').trim().toLowerCase();
 
-async function issueCode(email) {
+async function issueCode(email, purpose = 'signup') {
   const ref = db.doc(`codes/${email}`);
   const old = await ref.get();
   if (old.exists && Date.now() - old.data().sentAt < 30000) throw new E('Wait a few seconds before asking for another code.');
   const code = String(crypto.randomInt(100000, 1000000));
-  await ref.set({ hash: sha(code + email), exp: Date.now() + 600000, tries: 0, sentAt: Date.now() });
-  await sendCodeEmail(email, code);
+  await ref.set({ hash: sha(code + email), exp: Date.now() + 600000, tries: 0, sentAt: Date.now(), purpose });
+  await sendCodeEmail(email, code, purpose);
 }
 
 const actions = {
@@ -33,24 +33,25 @@ const actions = {
     if (snap.exists && snap.data().verified) throw new E('That email already has an account. Sign in instead.');
     await ref.set({ name, pw: await bcrypt.hash(b.password, 10), verified: false, checking: 0, savings: 0,
       acct: String(crypto.randomInt(1e9, 1e10)), createdAt: Date.now() });
-    await issueCode(email);
+    await issueCode(email, 'signup');
     return ok();
   },
   async resend(b) {
     const email = norm(b.email), u = await db.doc(`users/${email}`).get();
     if (!u.exists || u.data().verified) throw new E('Nothing to verify for that email.');
-    await issueCode(email);
+    await issueCode(email, 'signup');
     return ok();
   },
   async verify(b) {
     const email = norm(b.email), cref = db.doc(`codes/${email}`), c = await cref.get();
     if (!c.exists) throw new E('Ask for a new code.');
     const d = c.data();
+    if (d.purpose !== 'signup') throw new E('Ask for a new code.');
     if (Date.now() > d.exp) throw new E('That code expired. Ask for a new one.');
     if (d.tries >= 5) throw new E('Too many tries. Ask for a new code.');
     if (sha(String(b.code || '').trim() + email) !== d.hash) {
       await cref.update({ tries: FieldValue.increment(1) });
-      throw new E('That code doesn’t match. Check the email and try again.');
+      throw new E('That code doesn\u2019t match. Check the email and try again.');
     }
     const uref = db.doc(`users/${email}`);
     const batch = db.batch();
@@ -109,7 +110,7 @@ const actions = {
       const u = await t.get(ref);
       if (u.data().checking < cents) throw new E('Not enough in checking.');
       t.update(ref, { checking: FieldValue.increment(-cents), [`bills.${vendor}`]: now });
-      t.set(ref.collection('tx').doc(), { t: now, d: 'Bill payment — ' + vendor, a: -cents, acc: 'checking' });
+      t.set(ref.collection('tx').doc(), { t: now, d: 'Bill payment \u2014 ' + vendor, a: -cents, acc: 'checking' });
     });
     return ok();
   },
@@ -124,7 +125,7 @@ const actions = {
       if (me.data()[from] < cents) throw new E(`Not enough in ${from}.`);
       const now = Date.now(), log = (ref, d, a, acc) => t.set(ref.collection('tx').doc(), { t: now, d, a, acc });
       if (to === 'other') {
-        if (email === s.email) throw new E('Choose “My checking” or “My savings” to send to yourself.');
+        if (email === s.email) throw new E('Choose \u201cMy checking\u201d or \u201cMy savings\u201d to send to yourself.');
         const rRef = db.doc(`users/${email}`), r = await t.get(rRef);
         if (!r.exists || !r.data().verified) throw new E('No practice account uses that email.');
         t.update(meRef, { [from]: FieldValue.increment(-cents) });
@@ -139,6 +140,40 @@ const actions = {
         log(meRef, 'Moved from ' + from, cents, dest);
       }
     });
+    return ok();
+  },
+  async forgotAccount(b) {
+    const email = norm(b.email);
+    if (!EMAIL.test(email)) throw new E('Enter a valid email address.');
+    const u = await db.doc(`users/${email}`).get();
+    if (u.exists && u.data().verified) {
+      await sendAccountNumberEmail(email, u.data().acct).catch((err) => console.error(err));
+    }
+    return ok();
+  },
+  async forgotPassword(b) {
+    const email = norm(b.email);
+    if (!EMAIL.test(email)) throw new E('Enter a valid email address.');
+    const u = await db.doc(`users/${email}`).get();
+    if (u.exists && u.data().verified) {
+      await issueCode(email, 'reset');
+    }
+    return ok();
+  },
+  async resetPassword(b) {
+    const email = norm(b.email), cref = db.doc(`codes/${email}`), c = await cref.get();
+    if (!c.exists) throw new E('Ask for a new code.');
+    const d = c.data();
+    if (d.purpose !== 'reset') throw new E('Ask for a new code.');
+    if (Date.now() > d.exp) throw new E('That code expired. Ask for a new one.');
+    if (d.tries >= 5) throw new E('Too many tries. Ask for a new code.');
+    if (sha(String(b.code || '').trim() + email) !== d.hash) {
+      await cref.update({ tries: FieldValue.increment(1) });
+      throw new E('That code doesn\u2019t match. Check the email and try again.');
+    }
+    if (String(b.password || '').length < 8) throw new E('Use a password with at least 8 characters.');
+    await db.doc(`users/${email}`).update({ pw: await bcrypt.hash(b.password, 10) });
+    await cref.delete();
     return ok();
   },
 };
