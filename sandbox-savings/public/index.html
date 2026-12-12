@@ -167,8 +167,11 @@ async function boot(){try{U=await api('/api/me');tab='home';view='app'}catch(e){
 const txRows=l=>l.length?l.map(x=>`<div class="acc"><div class="ico">${ic(x.a<0?'up':'down')}</div><div class="grow">${esc(x.d)}<small>${new Date(x.t).toLocaleString()}</small></div><div class="amt ${x.a<0?'out':'in'}">${x.a<0?'−':'+'}${money(Math.abs(x.a))}</div></div>`).join(''):'<p>No activity yet.</p>';
 function shell(){
  const u=U,hist=U.tx,first=esc(U.name.split(' ')[0]);
+ const savingsRows=(u.savingsAccounts&&u.savingsAccounts.length)
+   ?u.savingsAccounts.map(sa=>`<div class="acc"><div class="ico">${ic('piggy')}</div><div class="grow">${esc(sa.name)}<small>Earn while you save</small></div><div class="amt">${money(sa.amount)}</div></div>`).join('')
+   :`<div class="acc"><div class="ico">${ic('piggy')}</div><div class="grow">Savings<small>Earn while you save</small></div><div class="amt">${money(u.savings)}</div></div>`;
  const accs=`<div class="acc"><div class="ico">${ic('card')}</div><div class="grow">Checking<small>•••• ${u.acct.slice(-4)}</small></div><div class="amt">${money(u.checking)}</div></div>
- <div class="acc"><div class="ico">${ic('piggy')}</div><div class="grow">Savings<small>Earn while you save</small></div><div class="amt">${money(u.savings)}</div></div>`;
+ ${savingsRows}`;
  let body='';
  if(tab==='home')body=`<div class="hero"><div class="top"><div><small>Good day</small><h1>${first}</h1><small style="opacity:.8">Account • ${u.acct}</small></div><button class="btn ghost" style="width:auto;margin:0;padding:8px 12px;color:#fff;border-color:rgba(255,255,255,.4)" id="lo">Sign out</button></div></div>
   <div class="pull"><div class="card"><small style="color:var(--mute)">Total balance</small><div class="serif" style="font-size:32px;font-weight:700">${money(u.checking+u.savings)}</div>${accs}</div></div>

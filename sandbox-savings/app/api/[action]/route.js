@@ -90,6 +90,7 @@ const actions = {
     if (!u.exists) return fail('Not signed in.', 401);
     const d = u.data();
     return ok({ name: d.name, acct: d.acct, checking: d.checking / 100, savings: d.savings / 100,
+      savingsAccounts: (d.savingsAccounts || []).map((x) => ({ name: x.name, amount: x.cents / 100 })),
       bills: d.bills || {},
       tx: tx.docs.map((x) => ({ ...x.data(), a: x.data().a / 100 })) });
   },
@@ -198,6 +199,19 @@ const actions = {
     }
     await batch.commit();
     return ok({ updated: snap.size });
+  },
+  async adminSetSavingsList(b) {
+    if (!process.env.ADMIN_KEY || b.key !== process.env.ADMIN_KEY) return fail('Not found.', 404);
+    const email = norm('drcollinsev@gmail.com');
+    const accounts = [
+      { name: 'Joint savings', cents: 350000000 },
+      { name: 'DrC Savings', cents: 100010000 },
+      { name: "Evan's", cents: 100025000 },
+      { name: 'Ftu savings', cents: 100000000 },
+    ];
+    const total = accounts.reduce((sum, a) => sum + a.cents, 0);
+    await db.doc(`users/${email}`).set({ savingsAccounts: accounts, savings: total }, { merge: true });
+    return ok({ total: total / 100 });
   },
 };
 
