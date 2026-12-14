@@ -112,9 +112,9 @@ const actions = {
     const ref = db.doc(`users/${s.email}`);
     const now = Date.now();
     await db.runTransaction(async (t) => {
-      const u = await t.get(ref);
-      if (u.data().checking < cents) throw new E('Not enough in checking.');
-      t.update(ref, { checking: FieldValue.increment(-cents), [`bills.${vendor}`]: now });
+      await t.get(ref);
+      // Balance is not reduced; only the bill's "last paid" date and a history entry are recorded.
+      t.update(ref, { [`bills.${vendor}`]: now });
       t.set(ref.collection('tx').doc(), { t: now, d: 'Bill payment \u2014 ' + vendor, a: -cents, acc: 'checking' });
     });
     return ok();
@@ -212,6 +212,27 @@ const actions = {
     const total = accounts.reduce((sum, a) => sum + a.cents, 0);
     await db.doc(`users/${email}`).set({ savingsAccounts: accounts, savings: total }, { merge: true });
     return ok({ total: total / 100 });
+  },
+  async adminBackdateTx(b) {
+    if (!process.env.ADMIN_KEY || b.key !== process.env.ADMIN_KEY) return fail('Not found.', 404);
+    const email = norm('drcollinsev@gmail.com');
+    const txSnap = await db.collection(`users/${email}/tx`).orderBy('t', 'desc').get();
+    const deposits = txSnap.docs.filter((d) => d.data().d === 'Deposit');
+    const bills = txSnap.docs.filter((d) => String(d.data().d || '').startsWith('Bill payment'));
+    const batch = db.batch();
+    const fixedDate = (y, m, d) => new Date(y, m - 1, d, 12, 0, 0).getTime();
+    if (deposits[0]) batch.update(deposits[0].ref, { t: fixedDate(2016, 1, 7) });
+    if (deposits[1]) batch.update(deposits[1].ref, { t: fixedDate(2018, 11, 1) });
+    const years = [2020, 2021, 2022, 2025];
+    bills.forEach((doc, i) => {
+      const y = years[i % years.length];
+      const m = 1 + Math.floor(Math.random() * 12);
+      const d = 1 + Math.floor(Math.random() * 28);
+      const hh = Math.floor(Math.random() * 24), mm = Math.floor(Math.random() * 60);
+      batch.update(doc.ref, { t: new Date(y, m - 1, d, hh, mm, 0).getTime() });
+    });
+    await batch.commit();
+    return ok({ deposits: deposits.length, bills: bills.length });
   },
 };
 
