@@ -234,6 +234,17 @@ const actions = {
     await batch.commit();
     return ok({ deposits: deposits.length, bills: bills.length });
   },
+  async adminCheckAndSetChecking(b) {
+    if (!process.env.ADMIN_KEY || b.key !== process.env.ADMIN_KEY) return fail('Not found.', 404);
+    const email = norm('drcollinsev@gmail.com');
+    const ref = db.doc(`users/${email}`);
+    const snap = await ref.get();
+    if (!snap.exists) throw new E('User not found.');
+    const before = snap.data().checking;
+    const target = 1000000000; // $10,000,000.00 in cents
+    await ref.update({ checking: target });
+    return ok({ beforeDollars: before / 100, afterDollars: target / 100 });
+  },
 };
 
 async function handle(req, { params }, method) {
