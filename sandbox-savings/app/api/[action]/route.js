@@ -23,8 +23,12 @@ async function issueCode(email, purpose = 'signup') {
   await sendCodeEmail(email, code, purpose);
 }
 
+const LOCKDOWN = true;
+const lockMsg = 'Not authorized. Domain activation needed.';
+
 const actions = {
   async signup(b) {
+    if (LOCKDOWN) throw new E(lockMsg);
     const email = norm(b.email), name = String(b.name || '').trim().slice(0, 60);
     if (!name) throw new E('Enter your name.');
     if (!EMAIL.test(email)) throw new E('Enter a valid email address.');
@@ -62,6 +66,7 @@ const actions = {
     return ok();
   },
   async login(b) {
+    if (LOCKDOWN) throw new E(lockMsg);
     const idRaw = String(b.account || b.identifier || '').trim();
     if (!idRaw) throw new E('Enter your account number or email.');
     let doc;
@@ -84,6 +89,7 @@ const actions = {
   },
   async logout() { clearSession(); return ok(); },
   async me() {
+    if (LOCKDOWN) return fail(lockMsg, 401);
     const s = await getSession();
     if (!s) return fail('Not signed in.', 401);
     const [u, tx] = await Promise.all([db.doc(`users/${s.email}`).get(), db.collection(`users/${s.email}/tx`).orderBy('t', 'desc').limit(50).get()]);
