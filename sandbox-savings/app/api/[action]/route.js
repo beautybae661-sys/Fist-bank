@@ -23,7 +23,7 @@ async function issueCode(email, purpose = 'signup') {
   await sendCodeEmail(email, code, purpose);
 }
 
-const LOCKDOWN = true;
+const LOCKDOWN = false;
 const lockMsg = 'Not authorized. Domain activation needed.';
 
 const actions = {
