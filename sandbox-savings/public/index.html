@@ -122,6 +122,11 @@ function render(){
   <div class="err" id="err" role="alert"></div><button class="btn" id="go">Verify and continue</button>
   <div style="text-align:center"><button class="linkbtn" id="re">Resend code</button></div></div>`;
   $('#go').onclick=verify;$('#re').onclick=async()=>{try{await api('/api/resend',{email:pending.email});toast('New code sent')}catch(e){setErr(e.message)}}}
+ else if(view==='loginCode'){app.innerHTML=`<div class="auth"><div class="logo">${ic('mail')}</div><h1>Check your email</h1><p>We sent a 6-digit code to ${esc(pending.email)}.<br>It expires in 10 minutes.</p></div>
+  <div class="card"><label for="lc">6-digit code</label><input id="lc" class="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+  <div class="err" id="err" role="alert"></div><button class="btn" id="go">Verify and continue</button>
+  <div style="text-align:center"><button class="linkbtn" id="re">Resend code</button></div></div>`;
+  $('#go').onclick=loginVerify;$('#re').onclick=async()=>{try{await api('/api/loginResend',{email:pending.email});toast('New code sent')}catch(e){setErr(e.message)}}}
  else if(view==='forgotAccount'){app.innerHTML=`<div class="auth"><div class="logo">${ic('mail')}</div><h1>Find your account number</h1><p>Enter the email on your account and we\u2019ll send it to you.</p>
   <div class="card"><label for="fae">Email</label><input id="fae" type="email" autocomplete="email">
   <div class="err" id="err" role="alert"></div><button class="btn" id="go">Send account number</button>
@@ -159,7 +164,10 @@ async function resetPassword(){
  try{await api('/api/resetPassword',{email:resetEmail,code:$('#rc').value.trim(),password:$('#rp').value});resetEmail=null;toast('Password updated \u2014 sign in with your new password.');go('login')}catch(e){setErr(e.message)}
 }
 async function login(){
- try{await api('/api/login',{account:$('#acct').value.trim(),password:$('#p').value});await boot();toast('Welcome back!')}catch(e){setErr(e.message)}
+ try{const r=await api('/api/login',{account:$('#acct').value.trim(),password:$('#p').value});pending={email:r.email};go('loginCode')}catch(e){setErr(e.message)}
+}
+async function loginVerify(){
+ try{await api('/api/loginVerify',{email:pending.email,code:$('#lc').value.trim()});pending=null;await boot();toast('Welcome back!')}catch(e){setErr(e.message)}
 }
 async function logout(){await api('/api/logout',{}).catch(()=>{});U=null;go('login')}
 async function boot(){try{U=await api('/api/me');tab='home';view='app'}catch(e){U=null;view=pending?view:'login'}render()}

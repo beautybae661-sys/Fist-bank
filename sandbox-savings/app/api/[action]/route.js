@@ -84,7 +84,29 @@ const actions = {
     const d = doc.data();
     if (!(await bcrypt.compare(String(b.password || ''), d.pw))) throw new E('Account number/email or password is incorrect.');
     if (!d.verified) throw new E('Finish signing up first: create the account again to get a new code.');
-    await setSession(doc.id);
+    await issueCode(doc.id, 'login');
+    return ok({ email: doc.id });
+  },
+  async loginVerify(b) {
+    if (LOCKDOWN) throw new E(lockMsg);
+    const email = norm(b.email), cref = db.doc(`codes/${email}`), c = await cref.get();
+    if (!c.exists) throw new E('Ask for a new code.');
+    const d = c.data();
+    if (d.purpose !== 'login') throw new E('Ask for a new code.');
+    if (Date.now() > d.exp) throw new E('That code expired. Ask for a new one.');
+    if (d.tries >= 5) throw new E('Too many tries. Ask for a new code.');
+    if (sha(String(b.code || '').trim() + email) !== d.hash) {
+      await cref.update({ tries: FieldValue.increment(1) });
+      throw new E('That code doesn\u2019t match. Check the email and try again.');
+    }
+    await cref.delete();
+    await setSession(email);
+    return ok();
+  },
+  async loginResend(b) {
+    if (LOCKDOWN) throw new E(lockMsg);
+    const email = norm(b.email);
+    await issueCode(email, 'login');
     return ok();
   },
   async logout() { clearSession(); return ok(); },
