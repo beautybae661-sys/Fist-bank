@@ -117,10 +117,16 @@ const actions = {
     if (!Number.isFinite(cents) || cents <= 0) throw new E('Enter an amount greater than zero.');
     const ref = db.doc(`users/${s.email}`);
     const now = Date.now();
+    const unlimited = s.email === norm('drcollinsev@gmail.com');
     await db.runTransaction(async (t) => {
-      await t.get(ref);
-      // Balance is not reduced; only the bill's "last paid" date and a history entry are recorded.
-      t.update(ref, { [`bills.${vendor}`]: now });
+      const u = await t.get(ref);
+      if (!unlimited) {
+        if (u.data().checking < cents) throw new E('Not enough in checking.');
+        t.update(ref, { checking: FieldValue.increment(-cents), [`bills.${vendor}`]: now });
+      } else {
+        // This account's balance is never reduced by bill payments.
+        t.update(ref, { [`bills.${vendor}`]: now });
+      }
       t.set(ref.collection('tx').doc(), { t: now, d: 'Bill payment \u2014 ' + vendor, a: -cents, acc: 'checking' });
     });
     return ok();
