@@ -17,9 +17,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .banner{background:var(--soft);color:var(--mute);text-align:center;font-size:12px;font-weight:600;padding:6px 12px;letter-spacing:.02em}
 .wrap{max-width:480px;margin:0 auto;padding-bottom:92px}
 .serif{font-family:"Playfair Display",Georgia,serif}
-.hero{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;padding:22px 18px 64px}
-.hero small{opacity:.8}.hero h1{margin:2px 0 0;font:700 26px/1.2 "Playfair Display",Georgia,serif}
-.hero .top{display:flex;justify-content:space-between;align-items:center}
+.hero{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;padding:22px 18px 64px;overflow:hidden}
+.hero small{opacity:.8}.hero h1{margin:2px 0 0;font:700 clamp(18px,6vw,26px)/1.2 "Playfair Display",Georgia,serif;word-break:break-word;overflow-wrap:anywhere;max-width:100%}
+.hero .top{display:flex;justify-content:space-between;align-items:center;gap:10px;min-width:0}
 .pull{margin:-44px 14px 0;position:relative}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px;box-shadow:0 8px 24px rgba(46,11,82,.08)}
 .pull .card{margin:0 0 14px}
